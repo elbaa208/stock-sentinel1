@@ -1,0 +1,143 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Sentinel — مراقب مخزون الجزيرة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{--bg:#080B11;--panel:#0F1620;--panel2:#0C121A;--line:#1C2632;--line-soft:#151D27;--text:#E7EEF5;--muted:#8A95A4;--dim:#566071;
+--ok:#27E0A0;--ok-bg:rgba(39,224,160,.10);--alert:#FF4D6D;--alert-bg:rgba(255,77,109,.10);--warn:#FFB020;--accent:#4D9FFF;--accent-bg:rgba(77,159,255,.10);--unknown:#6B7686;}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,rgba(77,159,255,.08),transparent 60%),var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 70px}
+.head{display:flex;align-items:center;gap:14px;padding:6px 2px 18px;flex-wrap:wrap}
+.radar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);position:relative;overflow:hidden;flex:none}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(39,224,160,.55),transparent 28%);animation:sweep 2.6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+h1{font-size:20px;margin:0;font-weight:700}.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.gear{margin-inline-start:auto;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 11px;cursor:pointer;font-family:inherit}
+.panel{background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:15px;margin-bottom:16px}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:7px;display:block}
+.rowf{display:flex;gap:10px;flex-wrap:wrap}
+.input{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none}
+.input:focus{border-color:var(--accent)}
+.input.ltr{font-family:'IBM Plex Mono',monospace;font-size:12.5px;direction:ltr;text-align:left}
+.btn{border:1px solid var(--line);background:#131B26;color:var(--text);font-family:inherit;font-size:13px;padding:11px 16px;border-radius:9px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn-primary{background:var(--accent);border-color:var(--accent);color:#04101f;font-weight:600}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:20px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.settings{display:none}.settings.on{display:block}
+.note{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.6}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
+.stat .k{font-size:11.5px;color:var(--muted)}.stat .v{font-size:26px;font-weight:600;margin-top:3px}.stat .bar{position:absolute;bottom:0;inset-inline:0;height:2px}
+.s-alert .v{color:var(--alert)}.s-alert .bar{background:var(--alert)}.s-ok .v{color:var(--ok)}.s-ok .bar{background:var(--ok)}
+.s-dim .v{color:var(--text)}.s-dim .bar{background:var(--line)}.s-acc .v{color:var(--accent);font-size:15px;margin-top:10px}.s-acc .bar{background:var(--accent)}
+.progress{height:6px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;overflow:hidden;margin-bottom:14px;display:none}
+.progress.on{display:block}.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-family:inherit;font-size:13px;padding:8px 14px;border-radius:9px;cursor:pointer}
+.tab.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;border-inline-start:3px solid var(--line)}
+.card.out_of_stock{border-inline-start-color:var(--alert)}.card.in_stock{border-inline-start-color:var(--ok)}
+.card.unknown{border-inline-start-color:var(--unknown)}.card.error{border-inline-start-color:var(--warn)}
+.cname{font-size:14.5px;font-weight:600;line-height:1.35;word-break:break-word}
+.cprice{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);margin-top:6px}
+.cstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;margin-top:10px}
+.st-out_of_stock{color:var(--alert);background:var(--alert-bg)}.st-in_stock{color:var(--ok);background:var(--ok-bg)}
+.st-unknown{color:var(--unknown);background:rgba(107,118,134,.10)}.st-error{color:var(--warn);background:rgba(255,176,32,.10)}
+.clink{display:inline-block;margin-top:11px;font-size:12px;color:var(--accent);text-decoration:none;font-family:'IBM Plex Mono',monospace}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--dim)}
+.empty b{display:block;color:var(--muted);font-size:15px;margin-bottom:6px}
+.foot{text-align:center;color:var(--dim);font-size:11.5px;margin-top:30px;font-family:'IBM Plex Mono',monospace}
+@media(max-width:760px){.strip{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+
+<div class="head"><div class="radar"></div>
+<div><h1>Stock Sentinel</h1><div class="sub">مراقب مخزون مواقع الجزيرة للعطور</div></div>
+<button class="gear" id="gear">⚙ الإعدادات</button></div>
+
+<div class="panel settings" id="settings">
+<label class="lbl">عنوان خادم الماسح (API)</label>
+<div class="rowf"><input class="input ltr" id="apiBase" placeholder="https://your-scanner.onrender.com"></div>
+<div class="note">اتركه فارغًا إذا كانت اللوحة مستضافة على نفس الخادم. على Netlify ضع هنا رابط الماسح (Render / Railway / Fly / VPS).</div>
+<div class="rowf" style="margin-top:10px"><button class="btn btn-primary" id="saveApi">حفظ</button></div>
+</div>
+
+<div class="panel">
+<label class="lbl">أي موقع جزيرة تريد مسحه؟</label>
+<div class="rowf">
+<input class="input" id="site" placeholder="اكتب: qatar أو ksa أو رابطًا كاملًا…">
+<button class="btn btn-primary" id="scan">🔎 امسح الموقع</button>
+</div>
+<div class="chips" id="chips"></div>
+</div>
+
+<div id="board" style="display:none">
+<div class="strip">
+<div class="stat s-dim"><div class="k">إجمالي المنتجات</div><div class="v mono" id="cTotal">0</div><div class="bar"></div></div>
+<div class="stat s-alert"><div class="k">نفد المخزون</div><div class="v mono" id="cOut">0</div><div class="bar"></div></div>
+<div class="stat s-ok"><div class="k">متوفّر</div><div class="v mono" id="cIn">0</div><div class="bar"></div></div>
+<div class="stat s-acc"><div class="k">الحالة</div><div class="v mono" id="cScan">—</div><div class="bar"></div></div></div>
+<div class="progress" id="prog"><i id="progBar"></i></div>
+<div class="tabs">
+<button class="tab on" data-f="out_of_stock">النافدة</button>
+<button class="tab" data-f="all">الكل</button>
+<button class="tab" data-f="in_stock">المتوفّرة</button>
+<button class="tab" data-f="unknown">غير محدّد</button></div>
+<div class="grid" id="grid"></div>
+</div>
+
+<div class="foot">Stock Sentinel · اكتب موقعًا وابدأ المسح</div>
+</div><script>
+const PRESETS=[{id:'qatar',label:'قطر'},{id:'ksa',label:'السعودية'},{id:'uae',label:'الإمارات'},{id:'europe',label:'أوروبا'},{id:'global',label:'عالمي'}];
+const L={out_of_stock:"نفد المخزون",in_stock:"متوفّر",unknown:"غير محدّد",error:"خطأ"};
+let filter="out_of_stock", host="", data={products:[],scan:{}}, timer=null;
+const $=id=>document.getElementById(id);
+const api=()=>(localStorage.getItem('ss_api')||'').replace(/\/$/,'');
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>t?new Date(t).toLocaleString("ar-MA",{hour12:false}):"—";
+
+$("apiBase").value=api();
+$("gear").onclick=()=>$("settings").classList.toggle("on");
+$("saveApi").onclick=()=>{localStorage.setItem('ss_api',$("apiBase").value.trim());$("settings").classList.remove("on");};
+$("chips").innerHTML=PRESETS.map(p=>'<button class="chip" data-id="'+p.id+'">'+p.label+'</button>').join("");
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("site").value=c.dataset.id;doScan();});
+$("scan").onclick=doScan;
+$("site").addEventListener("keydown",e=>{if(e.key==="Enter")doScan();});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");filter=t.dataset.f;render();});
+
+async function doScan(){
+  const site=$("site").value.trim(); if(!site)return;
+  $("scan").textContent="بدأ المسح…"; $("scan").disabled=true;
+  try{
+    const r=await fetch(api()+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({site})});
+    const j=await r.json();
+    if(!r.ok||!j.host){alert(j.error||"تعذّر بدء المسح. تأكّد من عنوان خادم الماسح في الإعدادات.");}
+    else{host=j.host; $("board").style.display="block"; startPolling();}
+  }catch(e){alert("تعذّر الاتصال بخادم الماسح. اضبط عنوانه في ⚙ الإعدادات.");}
+  $("scan").textContent="🔎 امسح الموقع"; $("scan").disabled=false;
+}
+function startPolling(){ if(timer)clearInterval(timer); poll(); timer=setInterval(poll,8000); }
+async function poll(){
+  if(!host)return;
+  try{const r=await fetch(api()+"/api/status?host="+encodeURIComponent(host));data=await r.json();render();}catch(e){}
+}
+function render(){
+  const p=data.products||[], sc=data.scan||{};
+  $("cTotal").textContent=p.length;
+  $("cOut").textContent=p.filter(x=>x.status==="out_of_stock").length;
+  $("cIn").textContent=p.filter(x=>x.status==="in_stock").length;
+  $("cScan").textContent=sc.running?("فحص "+(sc.checked||0)+"/"+(sc.discovered||0)):"مكتمل";
+  const prog=$("prog");
+  if(sc.running&&sc.discovered){prog.classList.add("on");$("progBar").style.width=Math.round((sc.checked/sc.discovered)*100)+"%";}
+  else prog.classList.remove("on");
+  const list=filter==="all"?p:p.filter(x=>x.status===filter);
+  const g=$("grid");
+  if(list.length===0){g.innerHTML='<div class="empty"><b>'+(sc.running?"جارٍ المسح…":"لا منتجات في هذا التصنيف")+'</b>'+(sc.running?"ستظهر النتائج تباعًا":"")+'</div>';return;}
+  g.innerHTML=list.map(x=>'<div class="card '+x.status+'"><div class="cname">'+esc(x.name||"—")+'</div>'+
+    (x.price?'<div class="cprice">'+esc(x.price)+'</div>':'')+
+    '<div class="cstate st-'+x.status+'">● '+(L[x.status]||x.status)+'</div><br>'+
+    '<a class="clink" href="'+esc(x.url)+'" target="_blank" rel="noopener">فتح الصفحة ↗</a></div>').join("");
+}
+</script></body></html>

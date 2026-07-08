@@ -1,0 +1,10 @@
+services:
+  sentinel:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    shm_size: "512mb"
+    ports:
+      - "8080:8080"        # لوحة العرض
+    volumes:
+      - ./data:/app/data   # حفظ نتائج المسح

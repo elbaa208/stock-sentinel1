@@ -1,0 +1,16 @@
+{
+  "name": "aljazeera-stock-sentinel",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "مراقب مخزون عامّ لمواقع الجزيرة للعطور بمحرّك Playwright + لوحة عرض",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "install-browser": "playwright install chromium"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "playwright": "^1.48.0"
+  }
+}

@@ -1,0 +1,6 @@
+# نشر لوحة Stock Sentinel على Netlify (ملفات ثابتة فقط)
+[build]
+  publish = "."
+
+# ملاحظة: الماسح (Playwright) لا يعمل على Netlify — انشره على Render/Railway/Fly/VPS
+# ثم ضع رابطه في ⚙ الإعدادات داخل اللوحة.
